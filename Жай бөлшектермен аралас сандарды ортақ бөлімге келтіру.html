@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Жай бөлшектер мен аралас сандарды ортақ бөлімге келтіру</title>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 8px;
+            background: linear-gradient(90deg, #4A90E2, #7B68EE, #20B2AA);
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #4A90E2;
+            position: relative;
+        }
+        
+        header::after {
+            content: "∛ ∜ ÷ ×";
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            padding: 0 15px;
+            color: #4A90E2;
+            font-size: 1.2em;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 2.2em;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .description {
+            color: #555;
+            font-size: 1.1em;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .levels {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .level-btn {
+            background: linear-gradient(to bottom, #5DADE2, #3498DB);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .level-btn::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: 0.5s;
+        }
+        
+        .level-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 8px rgba(0,0,0,0.15);
+        }
+        
+        .level-btn:hover::before {
+            left: 100%;
+        }
+        
+        .level-btn.active {
+            background: linear-gradient(to bottom, #2E86C1, #1B4F72);
+            box-shadow: 0 0 0 2px white, 0 0 0 4px #2E86C1;
+        }
+        
+        .task-container {
+            background-color: #f8f9fa;
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 20px;
+            display: none;
+            border-left: 5px solid #4A90E2;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
+            position: relative;
+        }
+        
+        .task-container::before {
+            content: "∑";
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 2em;
+            color: rgba(74, 144, 226, 0.1);
+        }
+        
+        .task-container.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .task-title {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+            border-bottom: 1px dashed #4A90E2;
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .task-title::before {
+            content: "≡";
+            margin-right: 10px;
+            font-size: 1.2em;
+            color: #4A90E2;
+        }
+        
+        .task-description {
+            margin-bottom: 20px;
+            line-height: 1.6;
+            color: #555;
+        }
+        
+        .problem {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            border: 1px solid #eaeaea;
+            transition: transform 0.2s;
+        }
+        
+        .problem:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .math-expression {
+            font-size: 1.3em;
+            margin: 15px 0;
+            padding: 15px;
+            background-color: #f0f8ff;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid #d6eaf8;
+        }
+        
+        .answer-input {
+            width: 100%;
+            padding: 12px 15px;
+            margin: 10px 0;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s;
+            background-color: #fdfdfd;
+        }
+        
+        .answer-input:focus {
+            border-color: #4A90E2;
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.2);
+            outline: none;
+        }
+        
+        .check-btn {
+            background: linear-gradient(to bottom, #58D68D, #28B463);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+            box-shadow: 0 3px 5px rgba(0,0,0,0.1);
+            font-weight: bold;
+        }
+        
+        .check-btn:hover {
+            background: linear-gradient(to bottom, #28B463, #1D8348);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 8px rgba(0,0,0,0.15);
+        }
+        
+        .feedback {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+            font-weight: bold;
+        }
+        
+        .feedback.correct {
+            background-color: #D5F5E3;
+            color: #145A32;
+            border: 1px solid #A3E4D7;
+        }
+        
+        .feedback.incorrect {
+            background-color: #FADBD8;
+            color: #922B21;
+            border: 1px solid #F5B7B1;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        
+        .nav-btn {
+            background: linear-gradient(to bottom, #85929E, #5D6D7E);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 3px 5px rgba(0,0,0,0.1);
+        }
+        
+        .nav-btn:hover {
+            background: linear-gradient(to bottom, #5D6D7E, #2C3E50);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 8px rgba(0,0,0,0.15);
+        }
+        
+        .nav-btn:disabled {
+            background: #D5DBDB;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .progress {
+            margin-top: 30px;
+            text-align: center;
+            font-weight: bold;
+            color: #2E86C1;
+            padding: 15px;
+            background: linear-gradient(135deg, #E8F4FD, #D6EAF8);
+            border-radius: 10px;
+            border: 1px solid #AED6F1;
+        }
+        
+        .format-example {
+            background: linear-gradient(135deg, #E8F8F5, #D1F2EB);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #1ABC9C;
+        }
+        
+        .format-example h4 {
+            margin: 0 0 10px 0;
+            color: #148F77;
+            display: flex;
+            align-items: center;
+        }
+        
+        .format-example h4::before {
+            content: "ℹ";
+            margin-right: 8px;
+            font-size: 1.2em;
+        }
+        
+        .fraction-input, .result-input {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            transition: all 0.3s;
+        }
+        
+        .fraction-input:focus, .result-input:focus {
+            border-color: #4A90E2;
+            box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.2);
+            outline: none;
+        }
+        
+        /* Жарайсың анимациясы */
+        .jaraysyn-animation {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            font-size: 4em;
+            font-weight: bold;
+            color: #FF5722;
+            text-shadow: 0 0 10px rgba(255, 87, 34, 0.7);
+            z-index: 1000;
+            animation: jaraysyn 2s ease-out forwards;
+            pointer-events: none;
+        }
+        
+        @keyframes jaraysyn {
+            0% {
+                transform: translate(-50%, -50%) scale(0);
+                opacity: 0;
+            }
+            20% {
+                transform: translate(-50%, -50%) scale(1.2);
+                opacity: 1;
+            }
+            40% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+            60% {
+                transform: translate(-50%, -50%) scale(1.1) rotate(5deg);
+                opacity: 1;
+            }
+            80% {
+                transform: translate(-50%, -50%) scale(1) rotate(-5deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1.5);
+                opacity: 0;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .levels {
+                flex-direction: column;
+            }
+            
+            .level-btn {
+                width: 100%;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .math-expression {
+                font-size: 1.1em;
+            }
+            
+            .jaraysyn-animation {
+                font-size: 3em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Жай бөлшектер мен аралас сандарды ортақ бөлімге келтіру</h1>
+            <p class="description">Бұл виртуалды зертханада сіз жай бөлшектер мен аралас сандарды ортақ бөлімге келтіруді үйренесіз. Әр деңгейдегі тапсырмаларды орындап, біліміңізді тексеріңіз.</p>
+        </header>
+        
+        <div class="levels">
+            <button class="level-btn" data-level="1">Денгей 1</button>
+            <button class="level-btn" data-level="2">Денгей 2</button>
+            <button class="level-btn" data-level="3">Денгей 3</button>
+            <button class="level-btn" data-level="4">Денгей 4</button>
+            <button class="level-btn" data-level="5">Денгей 5</button>
+        </div>
+        
+        <div id="task-1" class="task-container">
+            <h2 class="task-title">Денгей 1: Негізгі түсініктер</h2>
+            <p class="task-description">Бөлшектердің ортақ бөлімі дегеніміз не екенін түсініп, қарапайым мысалдарды шешіңіз.</p>
+            
+            <div class="format-example">
+                <h4>Жауаптарды енгізу нұсқаулығы:</h4>
+                <p>Тек сандарды енгізіңіз. Мысалы: 6</p>
+            </div>
+            
+            <div class="problem">
+                <p>1. \(\frac{1}{2}\) және \(\frac{1}{3}\) бөлшектерінің ортақ бөлімін табыңыз.</p>
+                <div class="math-expression">\(\frac{1}{2}\) және \(\frac{1}{3}\)</div>
+                <input type="text" class="answer-input" placeholder="Жауабыңызды енгізіңіз" data-correct="6">
+                <button class="check-btn">Тексеру</button>
+                <div class="feedback"></div>
+            </div>
+            
+            <div class="problem">
+                <p>2. \(\frac{3}{4}\) және \(\frac{2}{5}\) бөлшектерінің ортақ бөлімін табыңыз.</p>
+                <div class="math-expression">\(\frac{3}{4}\) және \(\frac{2}{5}\)</div>
+                <input type="text" class="answer-input" placeholder="Жауабыңызды енгізіңіз" data-correct="20">
+                <button class="check-btn">Тексеру</button>
+                <div class="feedback"></div>
+            </div>
+            
+            <div class="problem">
+                <p>3. \(\frac{2}{3}\) және \(\frac{3}{7}\) бөлшектерінің ортақ бөлімін табыңыз.</p>
+                <div class="math-expression">\(\frac{2}{3}\) және \(\frac{3}{7}\)</div>
+                <input type="text" class="answer-input" placeholder="Жауабыңызды енгізіңіз" data-correct="21">
+                <button class="check-btn">Тексеру</button>
+                <div class="feedback"></div>
+            </div>
+            
+            <div class="problem">
+                <p>4. \(\frac{5}{6}\) және \(\frac{7}{8}\) бөлшектерінің ортақ бөлімін табыңыз.</p>
+                <div class="math-expression">\(\frac{5}{6}\) және \(\frac{7}{8}\)</div>
+                <input type="text" class="answer-input" placeholder="Жауабыңызды енгізіңіз" data-correct="24">
+                <button class="check-btn">Тексеру</button>
+                <div class="feedback"></div>
+            </div>
+            
+            <div class="navigation">
+                <button class="nav-btn prev-btn" disabled>Алдыңғы</button>
+                <button class="nav-btn next-btn" data-next="2">Келесі</button>
+            </div>
+        </div>
+        
+        <div id="task-2" class="task-container">
+            <h2 class="task-title">Денгей 2: Жай бөлшектерді ортақ бөлімге келтіру</h2>
+            <p class="task-description">Берілген бөлшектерді ортақ бөлімге келтіріңіз.</p>
+            
+            <div class="format-example">
+                <h4>Жауаптарды енгізу нұсқаулығы:</h4>
+                <p>Бөлшектерді мына түрде жазыңыз: 8/12 және 9/12</p>
+            </div>
+            
+            <div class="problem">
+                <p>1. \(\frac{2}{3}\) және \(\frac{3}{4}\) бөлшектерін ортақ бөлімге келтіріңіз.</p>
+                <div class="math-expression">\(\frac{2}{3}\) және \(\frac{3}{4}\)</div>
+                <input type="text" class="answer-input" placeholder="">
+                <button class="check-btn">Тексеру</button>
+                <div class="feedback"></div>
+            </div>
+            
+            <div class="problem">
+                <p>2. \(\frac{1}{5}\) және \(\frac{2}{7}\) бөлшектерін ортақ бөлімге келтіріңіз.</p>
+                <div class="math-expression">\(\frac{1}{5}\) және \(\frac{2}{7}\)</div>
+                <input type="text" class="answer-input" placeholder="">
+                <button class="check-btn">Тексеру</button>
+                <div class="feedback"></div>
+            </div>
+            
+            <div class="problem">
+                <p>3. \(\frac{3}{8}\) және \(\frac{5}{6}\) бөлшектерін ортақ бөлімге келтіріңіз.</p>
+                <div class="math-expression">\(\frac{3}{8}\) және \(\frac{5}{6}\)</div>
+                <input type="text" class="answer-input" placeholder="">
+                <button class="check-btn">Тексеру</button>
+                <div class="feedback"></div>
+            </div>
+            
+            <div class="problem">
+                <p>4. \(\frac{4}{9}\) және \(\frac{3}{5}\) бөлшектерін ортақ бөлімге келтіріңіз.</p>
+                <div class="math-expression">\(\frac{4}{9}\) және \(\frac{3}{5}\)</div>
+                <input type="text" class="answer-input" placeholder="">
+                <button class="check-btn">Тексеру</button>
+                <div class="feedback"></div>
+            </div>
+            
+            <div class="navigation">
+                <button class="nav-btn prev-btn" data-prev="1">Алдыңғы</button>
+                <button class="nav-btn next-btn" data-next="3">Келесі</button>
+            </div>
+        </div>
+        
+        <div id="task-3" class="task-container">
+            <h2 class="task-title">Денгей 3: Аралас сандарды ортақ бөлімге келтіру</h2>
+            <p class="task-description">Аралас сандарды ортақ бөлімге келтіріңіз.</p>
+            
+            <div class="format-example">
+                <h4>Жауаптарды енгізу нұсқаулығы:</h4>
+                <p>Аралас сандарды мына түрде жазыңыз: 1 3/6 және 2 2/6</p>
+            </div>
+            
+            <div class="problem">
+                <p>1. \(1\frac{1}{2}\) және \(2\frac{1}{3}\) аралас сандарын ортақ бөлімге келтіріңіз.</p>
+                <div class="math-expression">\(1\frac{1}{2}\) және \(2\frac{1}{3}\)</div>
+                <input type="text" class="answer-input" placeholder="">
+                <button class="check-btn">Тексеру</button>
+                <div class="feedback"></div>
+            </div>
+            
+            <div class="problem">
+                <p>2. \(3\frac{2}{5}\) және \(1\frac{3}{4}\) аралас сандарын ортақ бөлімге келтіріңіз.</p>
+                <div class="math-expression">\(3\frac{2}{5}\) және \(1\frac{3}{4}\)</div>
+                <input type="text" class="answer-input" placeholder="">
+                <button class="check-btn">Тексеру</button>
+                <div class="feedback"></div>
+            </div>
+            
+            <div class="problem">
+                <p>3. \(2\frac{3}{4}\) және \(4\frac{1}{6}\) аралас сандарын ортақ бөлімге келтіріңіз.</p>
+                <div class="math-expression">\(2\frac{3}{4}\) және \(4\frac{1}{6}\)</div>
+                <input type="text" class="answer-input" placeholder="">
+                <button class="check-btn">Тексеру</button>
+                <div class="feedback"></div>
+            </div>
+            
+            <div class="problem">
+                <p>4. \(5\frac{1}{3}\) және \(3\frac{2}{7}\) аралас сандарын ортақ бөлімге келтіріңіз.</p>
+                <div class="math-expression">\(5\frac{1}{3}\) және \(3\frac{2}{7}\)</div>
+                <input type="text" class="answer-input" placeholder="">
+                <button class="check-btn">Тексеру</button>
+                <div class="feedback"></div>
+            </div>
+            
+            <div class="navigation">
+                <button class="nav-btn prev-btn" data-prev="2">Алдыңғы</button>
+                <button class="nav-btn next-btn" data-next="4">Келесі</button>
+            </div>
+        </div>
+        
+        <div id="task-4" class="task-container">
+            <h2 class="task-title">Денгей 4: Күрделі мысалдар</h2>
+            <p class="task-description">Бірнеше бөлшектер мен аралас сандарді бір мезгілде ортақ бөлімге келтіріңіз.</p>
+            
+            <div class="format-example">
+                <h4>Жауаптарды енгізу нұсқаулығы:</h4>
+                <p>Бөлшектер мен аралас сандарды мына түрде жазыңыз: 6/12, 8/12, 9/12</p>
+            </div>
+            
+            <div class="problem">
+                <p>1. \(\frac{1}{2}\), \(\frac{2}{3}\), \(\frac{3}{4}\) бөлшектерін ортақ бөлімге келтіріңіз.</p>
+                <div class="math-expression">\(\frac{1}{2}\), \(\frac{2}{3}\), \(\frac{3}{4}\)</div>
+                <input type="text" class="answer-input" placeholder="">
+                <button class="check-btn">Тексеру</button>
+                <div class="feedback"></div>
+            </div>
+            
+            <div class="problem">
+                <p>2. \(2\frac{1}{2}\), \(1\frac{2}{3}\), \(3\frac{1}{4}\) аралас сандарын ортақ бөлімге келтіріңіз.</p>
+                <div class="math-expression">\(2\frac{1}{2}\), \(1\frac{2}{3}\), \(3\frac{1}{4}\)</div>
+                <input type="text" class="answer-input" placeholder="">
+                <button class="check-btn">Тексеру</button>
+                <div class="feedback"></div>
+            </div>
+            
+            <div class="problem">
+                <p>3. \(\frac{3}{5}\), \(\frac{4}{7}\), \(\frac{2}{3}\) бөлшектерін ортақ бөлімге келтіріңіз.</p>
+                <div class="math-expression">\(\frac{3}{5}\), \(\frac{4}{7}\), \(\frac{2}{3}\)</div>
+                <input type="text" class="answer-input" placeholder="">
+                <button class="check-btn">Тексеру</button>
+                <div class="feedback"></div>
+            </div>
+            
+            <div class="problem">
+                <p>4. \(1\frac{1}{4}\), \(2\frac{1}{3}\), \(3\frac{1}{2}\) аралас сандарын ортақ бөлімге келтіріңіз.</p>
+                <div class="math-expression">\(1\frac{1}{4}\), \(2\frac{1}{3}\), \(3\frac{1}{2}\)</div>
+                <input type="text" class="answer-input" placeholder="">
+                <button class="check-btn">Тексеру</button>
+                <div class="feedback"></div>
+            </div>
+            
+            <div class="navigation">
+                <button class="nav-btn prev-btn" data-prev="3">Алдыңғы</button>
+                <button class="nav-btn next-btn" data-next="5">Келесі</button>
+            </div>
+        </div>
+        
+        <div id="task-5" class="task-container">
+            <h2 class="task-title">Денгей 5: Шығармашылық тапсырмалар</h2>
+            <p class="task-description">Өзіңіз бөлшектер мен аралас сандарды ортақ бөлімге келтіріп, шешімдерді тексеріңіз.</p>
+            
+            <div class="format-example">
+                <h4>Жауаптарды енгізу нұсқаулығы:</h4>
+                <p>Барлық жауаптарды мына түрде жазыңыз: 70/105, 63/105, 60/105</p>
+            </div>
+            
+            <div class="problem">
+                <p>1. \(\frac{2}{3}\), \(\frac{3}{5}\) және \(\frac{4}{7}\) бөлшектерін ортақ бөлімге келтіріңіз.</p>
+                <div class="math-expression">\(\frac{2}{3}\), \(\frac{3}{5}\) және \(\frac{4}{7}\)</div>
+                <input type="text" class="answer-input" placeholder="">
+                <button class="check-btn">Тексеру</button>
+                <div class="feedback"></div>
+            </div>
+            
+            <div class="problem">
+                <p>2. \(2\frac{1}{2}\) және \(3\frac{2}{3}\) аралас сандарын ортақ бөлімге келтіріңіз.</p>
+                <div class="math-expression">\(2\frac{1}{2}\) және \(3\frac{2}{3}\)</div>
+                <input type="text" class="answer-input" placeholder="">
+                <button class="check-btn">Тексеру</button>
+                <div class="feedback"></div>
+            </div>
+            
+            <div class="problem">
+                <p>3. \(\frac{3}{4}\), \(1\frac{2}{5}\) және \(\frac{5}{6}\) сандарын ортақ бөлімге келтіріңіз.</p>
+                <div class="math-expression">\(\frac{3}{4}\), \(1\frac{2}{5}\) және \(\frac{5}{6}\)</div>
+                <input type="text" class="answer-input" placeholder="">
+                <button class="check-btn">Тексеру</button>
+                <div class="feedback"></div>
+            </div>
+            
+            <div class="problem">
+                <p>4. Өзіңіз 3 бөлшекті таңдап, оларды ортақ бөлімге келтіріңіз.</p>
+                <div style="margin-bottom: 10px;">
+                    <input type="text" placeholder="Бөлшек 1" class="fraction-input" style="width: 30%; margin-right: 5px;">
+                    <input type="text" placeholder="Бөлшек 2" class="fraction-input" style="width: 30%; margin-right: 5px;">
+                    <input type="text" placeholder="Бөлшек 3" class="fraction-input" style="width: 30%;">
+                </div>
+                <div style="margin-bottom: 10px;">
+                    <input type="text" placeholder="Нәтиже" class="result-input" style="width: 100%;">
+                </div>
+                <button class="check-btn" id="custom-check">Тексеру</button>
+                <div class="feedback" id="custom-feedback"></div>
+            </div>
+            
+            <div class="navigation">
+                <button class="nav-btn prev-btn" data-prev="4">Алдыңғы</button>
+                <button class="nav-btn" id="finish-btn">Аяқтау</button>
+            </div>
+        </div>
+        
+        <div class="progress">
+            <p>Сіз <span id="current-level">1</span> деңгейдесіз. Барлығы: 5 деңгей</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Деңгей батырмаларын басқару
+            const levelButtons = document.querySelectorAll('.level-btn');
+            const taskContainers = document.querySelectorAll('.task-container');
+            const currentLevelSpan = document.getElementById('current-level');
+            
+            // Дұрыс жауаптар
+            const correctAnswers = {
+                'task-2': {
+                    1: '8/12 және 9/12',
+                    2: '7/35 және 10/35',
+                    3: '9/24 және 20/24',
+                    4: '20/45 және 27/45'
+                },
+                'task-3': {
+                    1: '1 3/6 және 2 2/6',
+                    2: '3 8/20 және 1 15/20',
+                    3: '2 9/12 және 4 2/12',
+                    4: '5 7/21 және 3 6/21'
+                },
+                'task-4': {
+                    1: '6/12, 8/12, 9/12',
+                    2: '2 6/12, 1 8/12, 3 3/12',
+                    3: '63/105, 60/105, 70/105',
+                    4: '1 3/12, 2 4/12, 3 6/12'
+                },
+                'task-5': {
+                    1: '70/105, 63/105, 60/105',
+                    2: '2 3/6, 3 4/6',
+                    3: '45/60, 1 24/60, 50/60'
+                }
+            };
+            
+            // Бастапқы деңгейді көрсету
+            showLevel(1);
+            
+            // Деңгей батырмаларына оқиға қосу
+            levelButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const level = this.getAttribute('data-level');
+                    showLevel(level);
+                });
+            });
+            
+            // Келесі/Алдыңғы батырмаларын басқару
+            document.querySelectorAll('.next-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const nextLevel = this.getAttribute('data-next');
+                    showLevel(nextLevel);
+                });
+            });
+            
+            document.querySelectorAll('.prev-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const prevLevel = this.getAttribute('data-prev');
+                    if (prevLevel) showLevel(prevLevel);
+                });
+            });
+            
+            // Тексеру батырмаларын басқару
+            document.querySelectorAll('.check-btn').forEach(button => {
+                if (button.id !== 'custom-check') {
+                    button.addEventListener('click', function() {
+                        const problem = this.closest('.problem');
+                        const problemIndex = Array.from(problem.parentNode.children).indexOf(problem) + 1;
+                        const taskId = problem.closest('.task-container').id;
+                        const input = this.previousElementSibling;
+                        const feedback = this.nextElementSibling;
+                        
+                        // Жауапты нормалау (бос орындарды жою)
+                        const userAnswer = input.value.trim().replace(/\s+/g, ' ');
+                        
+                        let correctAnswer;
+                        
+                        if (taskId === 'task-1') {
+                            // 1-деңгей үшін data-correct атрибутын қолданамыз
+                            correctAnswer = input.getAttribute('data-correct');
+                        } else {
+                            // 2-5 деңгейлер үшін объекттен аламыз
+                            correctAnswer = correctAnswers[taskId] ? correctAnswers[taskId][problemIndex] : '';
+                        }
+                        
+                        if (userAnswer === correctAnswer) {
+                            feedback.textContent = 'Дұрыс! Жақсы жұмыс!';
+                            feedback.className = 'feedback correct';
+                            showJaraysynAnimation();
+                        } else {
+                            feedback.textContent = `Қате. Дұрыс жауап: ${correctAnswer}`;
+                            feedback.className = 'feedback incorrect';
+                        }
+                        feedback.style.display = 'block';
+                    });
+                }
+            });
+            
+            // Жарайсың анимациясын көрсету функциясы
+            function showJaraysynAnimation() {
+                const jaraysyn = document.createElement('div');
+                jaraysyn.className = 'jaraysyn-animation';
+                jaraysyn.textContent = 'Жарайсың!';
+                document.body.appendChild(jaraysyn);
+                
+                // Анимация аяқталғаннан кейін элементті жою
+                setTimeout(() => {
+                    document.body.removeChild(jaraysyn);
+                }, 2000);
+            }
+            
+            // 5-деңгей үшін арнайы тексеру функциясы
+            document.getElementById('custom-check').addEventListener('click', function() {
+                const inputs = document.querySelectorAll('.fraction-input');
+                const resultInput = document.querySelector('.result-input');
+                const feedback = document.getElementById('custom-feedback');
+                
+                let allFilled = true;
+                inputs.forEach(input => {
+                    if (!input.value.trim()) allFilled = false;
+                });
+                
+                if (!resultInput.value.trim()) allFilled = false;
+                
+                if (allFilled) {
+                    feedback.textContent = 'Жақсы! Сіз бөлшектерді ортақ бөлімге келтірдіңіз.';
+                    feedback.className = 'feedback correct';
+                    showJaraysynAnimation();
+                } else {
+                    feedback.textContent = 'Барлық өрістерді толтырыңыз.';
+                    feedback.className = 'feedback incorrect';
+                }
+                feedback.style.display = 'block';
+            });
+            
+            // Аяқтау батырмасы
+            document.getElementById('finish-btn').addEventListener('click', function() {
+                alert('Құттықтаймыз! Сіз барлық деңгейлерді аяқтадыңыз. Жай бөлшектер мен аралас сандарды ортақ бөлімге келтіру бойынша біліміңіз нығайды!');
+            });
+            
+            // Деңгейді көрсету функциясы
+            function showLevel(level) {
+                // Барлық тапсырма контейнерлерін жасыру
+                taskContainers.forEach(container => {
+                    container.classList.remove('active');
+                });
+                
+                // Белгілі бір деңгейді көрсету
+                document.getElementById(`task-${level}`).classList.add('active');
+                
+                // Деңгей батырмаларын жаңарту
+                levelButtons.forEach(button => {
+                    button.classList.remove('active');
+                    if (button.getAttribute('data-level') === level) {
+                        button.classList.add('active');
+                    }
+                });
+                
+                // Ағымдағы деңгейді жаңарту
+                currentLevelSpan.textContent = level;
+            }
+        });
+    </script>
+</body>
+</html>
